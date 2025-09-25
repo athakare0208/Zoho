@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee & Project Management System</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <!-- Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">EPMS</div>
+    <div class="actions">
+      <label for="roleSelect">Role:</label>
+      <select id="roleSelect">
+        <option value="Admin">Admin</option>
+        <option value="Manager">Manager</option>
+        <option value="Employee">Employee</option>
+      </select>
+      <label for="userSelect">User:</label>
+      <select id="userSelect"></select>
+    </div>
+  </header>
+
+  <nav class="app-nav">
+    <button data-section="dashboard" class="active">Dashboard</button>
+    <button data-section="employees">Employees</button>
+    <button data-section="departments">Departments</button>
+    <button data-section="projects">Project Proposals</button>
+    <button data-section="invoices">Invoices</button>
+    <button data-section="leaves">Leave Requests</button>
+    <button data-section="reports">Reports</button>
+  </nav>
+
+  <main class="app-main">
+    <!-- Dashboard -->
+    <section id="dashboard" class="section visible">
+      <h1>Dashboard</h1>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-title">Employees</div><div id="kpiEmployees" class="kpi-value">0</div></div>
+        <div class="kpi"><div class="kpi-title">Departments</div><div id="kpiDepartments" class="kpi-value">0</div></div>
+        <div class="kpi"><div class="kpi-title">Proposals</div><div id="kpiProposals" class="kpi-value">0</div></div>
+        <div class="kpi"><div class="kpi-title">Invoices</div><div id="kpiInvoices" class="kpi-value">0</div></div>
+        <div class="kpi"><div class="kpi-title">Leave Requests</div><div id="kpiLeaves" class="kpi-value">0</div></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Employee Distribution by Department</h3>
+          <canvas id="chartEmpByDept"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Project Proposals by Status</h3>
+          <canvas id="chartProposalsByStatus"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Monthly Invoices by Status</h3>
+          <canvas id="chartInvoicesMonthly"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Leave Requests by Type/Status</h3>
+          <canvas id="chartLeaves"></canvas>
+        </div>
+      </div>
+
+      <div class="widget">
+        <div class="widget-header">
+          <h3>Employee Leave Management</h3>
+          <div class="widget-filters">
+            <input id="leaveSearch" type="text" placeholder="Search by name" />
+            <select id="leaveDeptFilter"><option value="">All Departments</option></select>
+            <button id="newLeaveBtn">New Leave Request</button>
+          </div>
+        </div>
+        <div class="widget-body">
+          <table class="table" id="leaveWidgetTable">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Leave Balance</th>
+                <th>Applied (This Month)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Employees -->
+    <section id="employees" class="section">
+      <div class="section-header">
+        <h1>Employees</h1>
+      </div>
+      <div class="two-col">
+        <form id="employeeForm" class="card">
+          <h3>Add / Edit Employee</h3>
+          <div class="form-grid">
+            <label>Employee Name<input name="name" required /></label>
+            <label>Employee ID<input name="employeeId" placeholder="Auto: ER0001" disabled /></label>
+            <label>Email<input name="email" type="email" required /></label>
+            <label>Contact Number<input name="contact" inputmode="numeric" required /></label>
+            <label>Department<select name="departmentId" id="empDeptSelect" required></select></label>
+            <label>Joining Date<input name="joiningDate" type="date" required /></label>
+            <label>Reporting Manager<select name="managerId" id="empManagerSelect"><option value="">None</option></select></label>
+          </div>
+          <div class="form-actions">
+            <button type="submit">Save Employee</button>
+            <button type="reset" class="secondary">Clear</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="list-header">
+            <input id="employeeSearch" placeholder="Search employees" />
+            <select id="employeeDeptFilter"><option value="">All Departments</option></select>
+          </div>
+          <table class="table" id="employeeTable">
+            <thead>
+              <tr>
+                <th>ID</th><th>Name</th><th>Email</th><th>Contact</th><th>Department</th><th>Joining</th><th>Manager</th><th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Departments -->
+    <section id="departments" class="section">
+      <h1>Departments</h1>
+      <div class="two-col">
+        <form id="departmentForm" class="card">
+          <h3>Add / Edit Department</h3>
+          <div class="form-grid">
+            <label>Department Name<input name="name" required /></label>
+            <label>Department Head<select name="headId" id="deptHeadSelect"><option value="">None</option></select></label>
+            <label>Location<input name="location" /></label>
+          </div>
+          <div class="form-actions">
+            <button type="submit">Save Department</button>
+            <button type="reset" class="secondary">Clear</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="list-header">
+            <input id="departmentSearch" placeholder="Search departments" />
+          </div>
+          <table class="table" id="departmentTable">
+            <thead>
+              <tr>
+                <th>Name</th><th>Head</th><th>Location</th><th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Project Proposals -->
+    <section id="projects" class="section">
+      <h1>Project Proposals</h1>
+      <div class="two-col">
+        <form id="projectForm" class="card">
+          <h3>Submit Project Proposal</h3>
+          <div class="form-grid">
+            <label>Project Name<input name="name" required /></label>
+            <label>Project Manager<select name="managerId" id="projManagerSelect" required></select></label>
+            <label>Budget<input name="budget" type="number" min="0" step="0.01" required /></label>
+            <label>Submission Date<input name="submissionDate" type="date" required /></label>
+          </div>
+          <div class="subform">
+            <div class="subform-header">
+              <h4>Team Members</h4>
+              <button type="button" id="addTeamMemberBtn" class="secondary">Add Team Member</button>
+            </div>
+            <table class="table" id="teamTable">
+              <thead>
+                <tr>
+                  <th>Employee</th><th>Role</th><th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="form-actions">
+            <button type="submit">Submit Proposal</button>
+            <button type="reset" class="secondary">Clear</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="list-header">
+            <select id="projectStatusFilter">
+              <option value="">All Status</option>
+              <option>Submitted</option>
+              <option>Under Review</option>
+              <option>Approved</option>
+              <option>Rejected</option>
+            </select>
+          </div>
+          <table class="table" id="projectTable">
+            <thead>
+              <tr>
+                <th>Name</th><th>Manager</th><th>Budget</th><th>Submitted</th><th>Status</th><th>Approvals</th><th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Invoices -->
+    <section id="invoices" class="section">
+      <h1>Invoices</h1>
+      <div class="two-col">
+        <form id="invoiceForm" class="card">
+          <h3>Create Invoice</h3>
+          <div class="form-grid">
+            <label>Invoice Number<input name="invoiceNumber" placeholder="Auto: INV001" disabled /></label>
+            <label>Client Name<input name="clientName" required /></label>
+            <label>Amount<input name="amount" type="number" min="0" step="0.01" required /></label>
+            <label>Due Date<input name="dueDate" type="date" required /></label>
+            <label>Status<select name="status" required>
+              <option>Pending</option>
+              <option>Paid</option>
+              <option>Overdue</option>
+            </select></label>
+            <label>Project<select name="projectId" id="invoiceProjectSelect" required></select></label>
+          </div>
+          <div class="form-actions">
+            <button type="submit">Save Invoice</button>
+            <button type="reset" class="secondary">Clear</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="list-header">
+            <input id="invoiceSearch" placeholder="Search invoices" />
+          </div>
+          <table class="table" id="invoiceTable">
+            <thead>
+              <tr>
+                <th>No.</th><th>Client</th><th>Project</th><th>Amount</th><th>Due</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leaves -->
+    <section id="leaves" class="section">
+      <h1>Leave Requests</h1>
+      <div class="two-col">
+        <form id="leaveForm" class="card">
+          <h3>Submit Leave Request</h3>
+          <div class="form-grid">
+            <label>Employee<select name="employeeId" id="leaveEmployeeSelect" required></select></label>
+            <label>Leave Type<select name="leaveType" required>
+              <option value="">Select</option>
+              <option>Casual</option>
+              <option>Sick</option>
+              <option>Earned</option>
+              <option>Unpaid</option>
+            </select></label>
+            <label>Start Date<input name="startDate" type="date" required /></label>
+            <label>End Date<input name="endDate" type="date" required /></label>
+            <label>Reason<textarea name="reason" rows="2"></textarea></label>
+          </div>
+          <div class="form-actions">
+            <button type="submit">Submit Leave</button>
+            <button type="reset" class="secondary">Clear</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="list-header">
+            <select id="leaveStatusFilter"><option value="">All Status</option><option>Submitted</option><option>Approved</option><option>Rejected</option></select>
+          </div>
+          <table class="table" id="leaveTable">
+            <thead>
+              <tr>
+                <th>Employee</th><th>Type</th><th>Period</th><th>Days</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="reports" class="section">
+      <h1>Reports</h1>
+      <div class="report-cards">
+        <div class="card">
+          <h3>Employee Report</h3>
+          <div class="filters">
+            <select id="reportEmpDept"><option value="">All Departments</option></select>
+            <label>Joined From<input type="date" id="reportEmpFrom" /></label>
+            <label>Joined To<input type="date" id="reportEmpTo" /></label>
+            <button id="runEmpReport">Run</button>
+          </div>
+          <table class="table" id="reportEmpTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Dept</th><th>Joining</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Department Report</h3>
+          <table class="table" id="reportDeptTable">
+            <thead><tr><th>Name</th><th>Head</th><th>Location</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Project Proposals Report</h3>
+          <table class="table" id="reportProjTable">
+            <thead><tr><th>Name</th><th>Manager</th><th>Budget</th><th>Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Invoice Report</h3>
+          <table class="table" id="reportInvTable">
+            <thead><tr><th>No.</th><th>Client</th><th>Project</th><th>Amount</th><th>Status</th><th>PDF</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Leave Requests Report</h3>
+          <table class="table" id="reportLeaveTable">
+            <thead><tr><th>Employee</th><th>Type</th><th>Period</th><th>Days</th><th>Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Role-Based Views</h3>
+          <div id="roleViewsInfo" class="muted">Views adapt based on selected role.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Leave Confirmation -->
+  <div id="leaveConfirmModal" class="modal">
+    <div class="modal-content">
+      <h3>Confirm Leave Submission</h3>
+      <p id="leaveConfirmText">Are you sure you want to submit this leave request?</p>
+      <div class="modal-actions">
+        <button id="confirmLeaveSubmit">Confirm</button>
+        <button id="cancelLeaveSubmit" class="secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden container for PDF templates -->
+  <div id="printArea" style="display:none;"></div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Optional: EmailJS (user can add key in app.js settings) -->
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+  <!-- App Scripts -->
+  <script src="src/data.js"></script>
+  <script src="src/templates.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
